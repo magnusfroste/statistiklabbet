@@ -1,0 +1,67 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--papper);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+
+.hud{position:fixed;top:0;left:0;right:0;z-index:5;padding:8px 12px 0 calc(92px + env(safe-area-inset-left));pointer-events:none}
+.hud-rad{display:flex;gap:10px;align-items:center;font-weight:700;font-size:clamp(15px,2.1vh,19px)}
+.hud-niva,.hud-upg,.hud-stjarnor{background:var(--kort);border:2px solid var(--ljus);border-radius:999px;padding:4px 12px;min-height:34px;display:inline-flex;align-items:center}
+.hud-stjarnor{color:#8a6a12;background:#fdf3d6;border-color:#f0d894}
+.hud-knapp{margin-left:auto;pointer-events:auto;min-width:48px;min-height:48px;border-radius:14px;border:2px solid var(--ljus);background:var(--kort);font-size:22px;line-height:1}
+
+#spela{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:64px 14px 10px calc(14px + env(safe-area-inset-left))}
+.fragrad{margin:0 0 6px;text-align:center;font-size:clamp(16px,2.5vh,22px);font-weight:600;max-width:44em;min-height:2.4em}
+.scen{flex:1;min-height:0;width:100%;max-width:1000px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2.2vw,26px);padding:6px 4px}
+.kort-scen{align-items:center}
+.forklaring{margin:8px 0 0;text-align:center;font-size:clamp(15px,2.3vh,20px);background:#fdf3d6;border:2px solid #f0d894;border-radius:14px;padding:8px 14px;max-width:44em}
+.nastarad{height:60px;display:flex;align-items:center;justify-content:center}
+.nasta,.play{min-height:56px;min-width:180px;border-radius:16px;border:none;background:var(--accent);color:#fff;font-size:clamp(18px,2.6vh,22px);font-weight:700;padding:10px 26px;box-shadow:0 3px 0 var(--mork)}
+.nasta:active,.play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--mork)}
+
+/* staplar */
+.stapel{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:stretch;background:none;border:none;padding:0 0 34px;min-width:52px;width:clamp(52px,11vw,92px);height:100%;max-height:420px}
+.stapel .kloss{flex:0 0 auto;height:var(--enh,26px);margin-top:2px;border-radius:6px;background:var(--accent);border:2px solid var(--mork)}
+.stapel .kloss.topp{background:var(--stjarna);border-color:#b98d1c}
+.stapel .tal{position:absolute;bottom:0;left:0;right:0;text-align:center;font-weight:700;font-size:clamp(15px,2.2vh,20px);height:30px;line-height:30px}
+.stapel .kloss.ny{animation:landa .22s ease-out}
+@keyframes landa{from{transform:scale(.6);opacity:.4}to{transform:scale(1);opacity:1}}
+.stapel.vald .kloss{outline:3px solid var(--stjarna);outline-offset:1px}
+.stapel.hela .kloss{background:var(--stjarna);border-color:#b98d1c}
+.stapel.puls .kloss{animation:puls 1s ease-in-out infinite}
+@keyframes puls{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+
+/* kort */
+.kort{width:clamp(64px,13vw,110px);aspect-ratio:3/4;border-radius:16px;border:3px solid var(--ljus);background:var(--kort);font-size:clamp(26px,6vh,44px);font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #d9cdb2}
+.kort.vald{border-color:var(--stjarna);transform:translateY(-8px)}
+.kort.mitten{border-color:var(--stjarna);background:#fdf3d6;box-shadow:0 0 0 4px #f6e3a8,0 3px 0 #d9cdb2}
+.kort.puls{animation:puls 1s ease-in-out infinite}
+
+.skarm{position:fixed;inset:0;z-index:20;background:var(--papper);display:grid;place-items:center;padding:24px}
+.start-lada{max-width:34em;text-align:center}
+.start-lada h1{margin:0 0 8px;font-size:clamp(28px,6vh,44px);color:var(--mork)}
+.start-lada h2{margin:0 0 8px;font-size:clamp(24px,5vh,36px);color:var(--mork)}
+.underrubrik{margin:0 0 20px;font-size:clamp(16px,2.6vh,20px);line-height:1.45}
+.vuxen{margin-top:22px;text-align:left;font-size:14px;line-height:1.5;color:#3d4b54}
+.vuxen summary{font-weight:700;cursor:pointer;font-size:15px}
+.vuxen p{margin:8px 0}
+.lgr22{background:#eef3f6;border-left:4px solid var(--accent);padding:8px 10px;border-radius:8px}
+.version{color:#6b7a84;font-size:12px}
+.slutstjarnor{font-size:clamp(22px,4vh,30px);font-weight:800;color:#8a6a12}
+
+@media (prefers-reduced-motion:reduce){
+  .stapel .kloss.ny,.stapel.puls .kloss,.kort.puls{animation:none}
+  .nasta:active,.play:active{transform:none}
+}
+@media (max-width:560px){
+  .scen{gap:4px}
+  .kort{width:calc((100vw - 60px) / 7);max-width:74px;border-width:2px;font-size:clamp(17px,4.4vh,28px);border-radius:12px}
+  .kort.vald{transform:translateY(-6px)}
+}
+@media (max-width:520px){
+  .hud{padding-left:calc(84px + env(safe-area-inset-left))}
+  .hud-rad{gap:6px;font-size:14px}
+  .hud-niva,.hud-upg,.hud-stjarnor{padding:3px 9px;min-height:30px}
+  #spela{padding-top:58px}
+  .stapel{min-width:44px;width:clamp(44px,15vw,64px)}
+}
