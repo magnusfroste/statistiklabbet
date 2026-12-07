@@ -8,6 +8,10 @@
         elNasta = $("nasta"), elHudNiva = $("hudniva"), elHudUpg = $("hudupg"),
         elHudStjarnor = $("hudstjarnor"), elLjud = $("ljudknapp");
 
+  function handelse(namn, varde) {
+    try { if (window.skolappar && window.skolappar.event) window.skolappar.event(namn, varde); } catch (e) {}
+  }
+
   function sag(text) {
     if (!S.ljud || !text) return;
     if (window.__rost) window.__rost(text);
@@ -39,6 +43,7 @@
     else ritaTypvarde(u.varden.slice());
 
     hud();
+    handelse("round_start");
     setTimeout(() => sag(u.fraga), 500);
   }
 
@@ -148,6 +153,7 @@
     if (S.svarad) return;
     if (S.antal[v] === S.maxAntal) { S.svarad = true; ritaTypvarde(nu().varden.slice()); klar(); return; }
     S.fel++;
+    handelse("hint");
     sag(S.fel >= 2 ? D.FEL2 : D.FEL1);
     if (S.fel >= 2) {
       elScen.querySelectorAll(".stapel").forEach((b) => {
@@ -169,6 +175,7 @@
     elForklaring.hidden = false;
     elNasta.hidden = false;
     hud();
+    handelse("round_done", Math.round((S.idx + 1) / S.rundor.length * 100));
     setTimeout(() => sag(D.RATT + " " + u.forklaring), 250);
   }
 
@@ -183,6 +190,7 @@
     $("slutskarm").hidden = true;
     $("spela").hidden = false;
     rita();
+    handelse("level", n);
     sag(D.NIVAER[n - 1].intro);
   }
 
@@ -215,6 +223,7 @@
     elLjud.textContent = S.ljud ? "🔊" : "🔇";
     elLjud.setAttribute("aria-label", S.ljud ? "Stäng av ljud" : "Sätt på ljud");
     if (!S.ljud && window.__rostStopp) window.__rostStopp();
+    if (!S.ljud) handelse("sound_off");
   });
 
   window.__stat = { S, startaNiva, rita, tryckStapel, tryckKort, tryckTypvarde, klar };
