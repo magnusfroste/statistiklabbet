@@ -30,9 +30,9 @@
   /* ---------- rita en uppgift ---------- */
   function rita() {
     const u = nu();
-    S.svarad = false; S.vald = null; S.fel = 0;
+    S.svarad = false; S.vald = null; S.fel = 0; S.feltal = [];
     elFraga.textContent = u.fraga;
-    elForklaring.hidden = true;
+    visa(null);
     elNasta.hidden = true;
     elScen.innerHTML = "";
     elScen.className = "scen";
@@ -47,11 +47,28 @@
     setTimeout(() => sag(u.fraga), 500);
   }
 
+  /* Återkoppling under scenen: text och sort ("ratt" eller "tips"), null döljer den. */
+  function visa(text, sort) {
+    elForklaring.textContent = text || "";
+    elForklaring.className = "forklaring" + (sort ? " " + sort : "");
+    elForklaring.hidden = !text;
+    skala();
+  }
+
+  /* Klossarnas höjd ur stapelns verkliga höjd, så att den högsta stapeln alltid får plats
+     (förr räknades den per kloss och gick upp över frågan). */
+  function skala() {
+    const b = elScen.querySelector(".stapel");
+    if (!b) return;
+    const max = Math.max(1, ...[...elScen.querySelectorAll(".stapel")].map((x) => x.querySelectorAll(".kloss").length));
+    const plats = b.clientHeight - 36;
+    elScen.style.setProperty("--enh", Math.max(10, Math.min(110, Math.floor(plats / max) - 2)) + "px");
+  }
+  window.addEventListener("resize", skala);
+
   function ritaStaplar(varden) {
     S.staplar = varden;
-    const max = Math.max(...varden, medel(varden));
-    const h = Math.min(420, Math.floor((elScen.clientHeight || 360) * 0.86 / max));
-    elScen.style.setProperty("--enh", Math.max(12, h) + "px");
+    elScen.innerHTML = "";
     varden.forEach((v, i) => {
       const b = document.createElement("button");
       b.className = "stapel";
@@ -71,9 +88,16 @@
       b.addEventListener("click", () => tryckStapel(i));
       elScen.appendChild(b);
     });
+    skala();
   }
 
-  function medel(a) { return Math.round(a.reduce((s, x) => s + x, 0) / a.length); }
+  /* en stapel eller ett kort blinkar rött en stund */
+  function blinkaFel(el) {
+    if (!el) return;
+    el.classList.add("fel");
+    setTimeout(() => el.classList.remove("fel"), 900);
+  }
+
   function lika(a) { return a.every((x) => x === a[0]); }
 
   function tryckStapel(i) {
@@ -85,16 +109,20 @@
     S.vald = null;
     if (v[fran] > v[till]) {
       v[fran]--; v[till]++;
+      visa(null);
       ritaStaplar(v);
       if (lika(v)) klar();
     } else {
-      sag(D.FEL_KORG);
       ritaStaplar(v);
+      blinkaFel(elScen.querySelector('.stapel[data-i="' + fran + '"]'));
+      visa(D.FEL_KORG, "tips");
+      sag(D.FEL_KORG);
     }
   }
 
   function ritaKort(kort) {
     S.kort = kort;
+    elScen.innerHTML = "";
     kort.forEach((v, i) => {
       const b = document.createElement("button");
       b.className = "kort";
@@ -126,9 +154,9 @@
     varden.forEach((v) => (antal[v] = (antal[v] || 0) + 1));
     S.antal = antal;
     S.maxAntal = Math.max(...Object.values(antal));
+    if (!S.feltal) S.feltal = [];
     const talen = Object.keys(antal).map(Number).sort((a, b) => a - b);
-    const h = Math.min(300, Math.floor((elScen.clientHeight || 360) * 0.72 / S.maxAntal));
-    elScen.style.setProperty("--enh", Math.max(16, h) + "px");
+    elScen.innerHTML = "";
     talen.forEach((v) => {
       const b = document.createElement("button");
       b.className = "stapel";
@@ -143,37 +171,48 @@
       t.className = "tal";
       t.textContent = v;
       b.appendChild(t);
-      if (S.svarad && antal[v] === S.maxAntal) b.classList.add("hela");
+      const ratt = antal[v] === S.maxAntal;
+      if (S.svarad && ratt) b.classList.add("hela", "ratt");
+      if (S.feltal.includes(v) && !ratt) b.classList.add("fel-vald");
+      if (!S.svarad && S.fel >= 2 && ratt) b.classList.add("puls");
       b.addEventListener("click", () => tryckTypvarde(v));
       elScen.appendChild(b);
     });
+    skala();
   }
+
+  function ganger(n) { return n === 1 ? "1 gång" : n + " gånger"; }
 
   function tryckTypvarde(v) {
     if (S.svarad) return;
-    if (S.antal[v] === S.maxAntal) { S.svarad = true; ritaTypvarde(nu().varden.slice()); klar(); return; }
+    if (S.antal[v] === S.maxAntal) { klar(); return; }
     S.fel++;
+    if (!S.feltal.includes(v)) S.feltal.push(v);
     handelse("hint");
+    ritaTypvarde(nu().varden.slice());
+    const ratt = Object.keys(S.antal).find((k) => S.antal[k] === S.maxAntal);
+    let text = "Talet " + v + " finns bara " + ganger(S.antal[v]) + ". Leta efter den högsta stapeln.";
+    if (S.fel >= 2) text = "Talet " + v + " finns " + ganger(S.antal[v]) + ", men talet " + ratt +
+      " finns " + ganger(S.maxAntal) + ". Tryck på stapeln som lyser.";
+    visa(text, "tips");
     sag(S.fel >= 2 ? D.FEL2 : D.FEL1);
-    if (S.fel >= 2) {
-      elScen.querySelectorAll(".stapel").forEach((b) => {
-        if (S.antal[b.dataset.tal] === S.maxAntal) b.classList.add("puls");
-      });
-    }
   }
 
   /* ---------- klart ---------- */
+  /* Rundan är löst: allt står kvar, rätt svar är markerat och förklaringen syns.
+     Nästa runda börjar först när barnet trycker på Nästa. */
   function klar() {
-    if (S.svarad && S.klarad) return;
+    if (S.klarad) return;
     S.klarad = true;
     S.svarad = true;
     S.stjarnor++;
     const u = nu();
     if (u.typ === "medel") ritaStaplar(S.staplar.slice());
     else if (u.typ === "median") ritaKort(S.kort.slice());
-    elForklaring.textContent = u.forklaring;
-    elForklaring.hidden = false;
+    else ritaTypvarde(u.varden.slice());
+    visa(D.RATT + " " + u.forklaring, "ratt");
     elNasta.hidden = false;
+    S.nastaFran = Date.now();
     hud();
     handelse("round_done", Math.round((S.idx + 1) / S.rundor.length * 100));
     setTimeout(() => sag(D.RATT + " " + u.forklaring), 250);
@@ -195,6 +234,8 @@
   }
 
   elNasta.addEventListener("click", () => {
+    /* bara efter en löst runda, och inte av ett tryck som hamnar där i samma ögonblick */
+    if (!S.klarad || Date.now() - (S.nastaFran || 0) < 400) return;
     S.klarad = false;
     S.idx++;
     if (S.idx < S.rundor.length) { rita(); return; }

@@ -11,10 +11,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .hud-knapp{margin-left:auto;pointer-events:auto;min-width:48px;min-height:48px;border-radius:14px;border:2px solid var(--ljus);background:var(--kort);font-size:22px;line-height:1}
 
 #spela{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:64px 14px 10px calc(14px + env(safe-area-inset-left))}
-.fragrad{margin:0 0 6px;text-align:center;font-size:clamp(16px,2.5vh,22px);font-weight:600;max-width:44em;min-height:2.4em}
+.fragrad{margin:0 0 6px;padding:0 66px;text-align:center;font-size:clamp(16px,2.5vh,22px);font-weight:600;max-width:44em;min-height:2.4em}
 .scen{flex:1;min-height:0;width:100%;max-width:1000px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2.2vw,26px);padding:6px 4px}
 .kort-scen{align-items:center}
 .forklaring{margin:8px 0 0;text-align:center;font-size:clamp(15px,2.3vh,20px);background:#fdf3d6;border:2px solid #f0d894;border-radius:14px;padding:8px 14px;max-width:44em}
+.forklaring.ratt{background:#e6f4e4;border-color:#9fcf98;color:#1f4d1a;font-weight:600}
+.forklaring.tips{background:#fbe9e6;border-color:#eab3aa;color:#6e1f16}
 .nastarad{height:60px;display:flex;align-items:center;justify-content:center}
 .nasta,.play{min-height:56px;min-width:180px;border-radius:16px;border:none;background:var(--accent);color:#fff;font-size:clamp(18px,2.6vh,22px);font-weight:700;padding:10px 26px;box-shadow:0 3px 0 var(--mork)}
 .nasta:active,.play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--mork)}
@@ -29,6 +31,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .stapel.vald .kloss{outline:3px solid var(--stjarna);outline-offset:1px}
 .stapel.hela .kloss{background:var(--stjarna);border-color:#b98d1c}
 .stapel.puls .kloss{animation:puls 1s ease-in-out infinite}
+.stapel.fel .kloss{background:var(--fel);border-color:#7d2219}
+.stapel.fel-vald .kloss{background:#e9b6ae;border-color:var(--fel)}
+.stapel.fel-vald .tal{color:var(--fel)}
+.stapel.fel-vald .tal::before{content:"✗ "}
+.stapel.ratt .tal{color:#2c7a22}
+.stapel.ratt .tal::before{content:"✓ "}
 @keyframes puls{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 
 /* kort */
@@ -62,6 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   .hud{padding-left:calc(84px + env(safe-area-inset-left))}
   .hud-rad{gap:6px;font-size:14px}
   .hud-niva,.hud-upg,.hud-stjarnor{padding:3px 9px;min-height:30px}
-  #spela{padding-top:58px}
+  #spela{padding-top:84px} /* the question goes below Kotten's 80×80 corner here */
+  .fragrad{padding:0}
   .stapel{min-width:44px;width:clamp(44px,15vw,64px)}
 }
